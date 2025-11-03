@@ -33,7 +33,7 @@ bg_img = pygame.transform.scale(bg_img, (WIDTH, HEIGHT))
 bg_img_in = pygame.image.load(os.path.join(ASSET_PATH, "bg5.png"))
 bg_img_in = pygame.transform.scale(bg_img_in, (WIDTH, HEIGHT))
 img_dead = pygame.image.load(os.path.join(ASSET_PATH, "a1.png"))
-img_dead = pygame.transform.scale(img_dead, (500, 500))
+img_dead = pygame.transform.scale(img_dead, (650, 650))
 
 btn_play_img = pygame.image.load(os.path.join(ASSET_PATH, "btnp.png"))
 btn_home_img = pygame.image.load(os.path.join(ASSET_PATH, "btn_hm1.png"))
@@ -45,6 +45,7 @@ sound_cd = pygame.mixer.Sound(os.path.join(ASSET_PATH, "musik//cd.mp3"))
 sound_home = pygame.mixer.Sound(os.path.join(ASSET_PATH, "musik//home.mp3"))
 sound_gameover = pygame.mixer.Sound(os.path.join(ASSET_PATH, "musik//end.mp3"))
 pygame.mixer.music.load(os.path.join(ASSET_PATH, "musik//ms1.mp3"))
+sound_win = pygame.mixer.Sound(os.path.join(ASSET_PATH, "musik//clap.mp3"))
 
 # Font
 try:
@@ -270,7 +271,7 @@ def game_screen(teks_soal, opsi, skor, lvl, waktu_tersisa):
 
         # Hitung posisi agar anak selalu di atas bar, walau gambar besar
         child_height = 250  # sesuaikan sama ukuran di bawah
-        child_y = bar_y - child_height + 20  # +20 untuk jarak kecil dari bar
+        child_y = bar_y - child_height + 50 # +20 untuk jarak kecil dari bar
         
         if waktu_tersisa <= 0.5:
             child_fall = True
@@ -308,31 +309,49 @@ def game_screen(teks_soal, opsi, skor, lvl, waktu_tersisa):
 # ==============================
 def mati_screen():
     screen.blit(bg_img_in, (0, 0))
-    draw_text("Waktu Habis!", font_big, (255, 50, 50), WIDTH // 2, HEIGHT // 3)
-    screen.blit(img_dead, ( 550, 250))
+    draw_text("Waktu Habis!", font_big, (255, 50, 50), WIDTH // 2,  250)
+    screen.blit(img_dead, ( 540, 180))
     pygame.display.flip()
     pygame.time.delay(2000)
 
 def gameover_screen(skor):
     huruf = nilai_huruf(skor)
+
     screen.blit(bg_img_in, (0, 0))
-    draw_text("GAME SELESAI!", font_big, BLACK, WIDTH // 2, 240)
+
+    # 🏆 Kalau nilai A → tampilan fantastic
+    if huruf == "A":
+        draw_text("FANTASTIC!", font_big, (255, 215, 0), WIDTH // 2, 240)
+    else:
+        draw_text("GAME SELESAI!", font_big, (255, 50, 50), WIDTH // 2, 240)
+
     draw_text(f"Skor: {skor}", font_mid, WHITE, WIDTH // 2, 370)
     draw_text(f"Nilai: {huruf}", font_big, WHITE, WIDTH // 2, 450)
 
     button_size = (200, 200)
     gap = 150
-    y_btn = HEIGHT - 250
+    y_btn = HEIGHT - 350
     home_x = WIDTH // 2 - gap - button_size[0] // 2
     restart_x = WIDTH // 2 + gap - button_size[0] // 2
 
     home_rect = pygame.Rect(home_x, y_btn, *button_size)
-    restart_rect = pygame.Rect(restart_x, y_btn, *button_size)
+    restart_rect = pygame.Rect(restart_x, 545, *button_size)
 
     screen.blit(pygame.transform.scale(btn_home_img, button_size), home_rect.topleft)
     screen.blit(pygame.transform.scale(btn_restart_img, button_size), restart_rect.topleft)
-    draw_text("Home", font_small, WHITE, home_rect.centerx, y_btn + 120)
-    draw_text("Restart", font_small, WHITE, restart_rect.centerx, y_btn + 120)
+    draw_text("Home", font_small, WHITE, home_rect.centerx, y_btn + 240)
+    draw_text("Restart", font_small, WHITE, restart_rect.centerx, y_btn + 240)
+
+    # Kalau nilai A, tambahkan efek suara atau gambar tambahan (opsional)
+    if huruf == "A":
+        # contoh: bisa tambahkan efek musik kemenangan
+        try:
+            
+            sound_win.play()
+            pygame.mixer.music.stop()
+            sound_gameover.stop()
+        except:
+            pass
 
     return home_rect, restart_rect
 
@@ -369,10 +388,10 @@ while running:
 
             elif state == STATE_PLAY:
                 pos = [
-                    (WIDTH // 2 - 200, HEIGHT // 2 + 80),
-                    (WIDTH // 2 + 200, HEIGHT // 2 + 80),
-                    (WIDTH // 2 - 200, HEIGHT // 2 + 200),
-                    (WIDTH // 2 + 200, HEIGHT // 2 + 200)
+                    (WIDTH // 2 - 210, HEIGHT // 2 + 120),
+                    (WIDTH // 2 + 210, HEIGHT // 2 + 120),
+                    (WIDTH // 2 - 210, HEIGHT // 2 + 290),
+                    (WIDTH // 2 + 210, HEIGHT // 2 + 290)
                 ]
                 for i, o in enumerate(opsi_jawaban):
                     x, y = pos[i]
@@ -417,6 +436,7 @@ while running:
     if state == STATE_HOME:
         sound_gameover.stop()
         sound_home.play()
+        sound_win.stop()
         play_rect, quit_rect = home_screen()
     elif state == STATE_INSTRUKSI:
         instruksi_screen()
