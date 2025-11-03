@@ -1,0 +1,17 @@
+# =======================================
+# 📦 Requirements untuk Game Aritmetika
+# Dibuat oleh: Ria W
+# Tahun: 2025
+# =======================================
+
+# Library utama untuk grafis, animasi, dan suara
+pygame==2.5.2
+
+# (Opsional) Library tambahan jika kamu ingin menambah fitur ke depan:
+# pyyaml     -> untuk membaca file config.yaml (pengaturan game)
+# numpy      -> untuk operasi matematika lebih kompleks
+# pillow     -> untuk memproses gambar (resize, format, dll)
+# playsound  -> untuk efek suara tambahan (kalau tidak pakai mixer pygame)
+
+# Untuk menjalankan:
+# pip install -r requirements.txt
